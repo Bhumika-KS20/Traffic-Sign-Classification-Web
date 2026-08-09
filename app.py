@@ -7,13 +7,24 @@ from PIL import Image
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 import tensorflow as tf
-from gtsrb_labels import get_label_info, GTSRB_LABELS
+# Robust path resolution for root & Vercel serverless contexts
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-app = Flask(__name__, static_folder='static', static_url_path='')
+MODEL_PATH = os.path.join(BASE_DIR, 'best_model.h5')
+if not os.path.exists(MODEL_PATH):
+    alt_path = os.path.join(os.path.dirname(BASE_DIR), 'best_model.h5')
+    if os.path.exists(alt_path):
+        MODEL_PATH = alt_path
+
+STATIC_DIR = os.path.join(BASE_DIR, 'static')
+if not os.path.exists(STATIC_DIR):
+    alt_static = os.path.join(os.path.dirname(BASE_DIR), 'static')
+    if os.path.exists(alt_static):
+        STATIC_DIR = alt_static
+
+app = Flask(__name__, static_folder=STATIC_DIR, static_url_path='')
 CORS(app)
 
-# Load the trained model at startup
-MODEL_PATH = os.path.join(os.path.dirname(__file__), 'best_model.h5')
 print(f"[*] Loading TensorFlow model from: {MODEL_PATH}", flush=True)
 
 try:
@@ -25,10 +36,13 @@ except Exception as e:
     print(f"[!] Error loading model: {e}", flush=True)
     model = None
 
-@app.route('/')
-def serve_index():
-    """Serve main single page application."""
-    return send_from_directory('static', 'index.html')
+@app.route('/', defaults={'path': ''})
+@app.route('/<path:path>')
+def serve_spa(path):
+    """Serve static files or fall back to index.html for SPA routes."""
+    if path != "" and os.path.exists(os.path.join(app.static_folder, path)):
+        return send_from_directory(app.static_folder, path)
+    return send_from_directory(app.static_folder, 'index.html')
 
 @app.route('/api/health', methods=['GET'])
 def health_check():

@@ -22,16 +22,20 @@ Powered directly by the user's trained Keras model (`best_model.h5`), this appli
 
 ```
 Traffic-Sign-Classification-Web/
-├── app.py                  # Python Flask Web Server & REST API
+├── api/
+│   └── index.py            # Vercel Serverless Entrypoint (WSGI Flask Handler)
+├── app.py                  # Python Flask Application & ML Inference Backend
 ├── gtsrb_labels.py         # Complete metadata for 43 GTSRB sign classes
 ├── best_model.h5           # Trained TensorFlow/Keras Sequential CNN Model
+├── requirements.txt        # Production dependencies for Vercel Python Functions
+├── vercel.json             # Vercel Routing & Serverless Function Manifest
 ├── static/                 # Single Page Application Frontend
 │   ├── index.html          # Semantic HTML5 Application Structure
 │   ├── css/
 │   │   └── style.css       # Vanilla CSS Light Vision Design System
 │   └── js/
 │       └── main.js         # Vanilla ES6 Async Logic & Canvas Visualizer
-└── README.md               # Setup & Local Execution Guide
+└── README.md               # Setup & Deployment Instructions
 ```
 
 ### Model Topology (`best_model.h5`)
@@ -46,24 +50,32 @@ Traffic-Sign-Classification-Web/
 
 ---
 
-## 🚀 Setup & Local Running Instructions
+## ☁️ Deploying on Vercel
 
-### Prerequisites
+This repository is pre-configured for direct deployment on **Vercel** via GitHub.
 
-- **Python 3.10+** (Tested on Python 3.13)
-- **pip** package manager
+### Step-by-Step Vercel Deployment:
 
-### Step 1: Install Required Packages
+1. Push your repository code to **GitHub**.
+2. Log in to your [Vercel Dashboard](https://vercel.com/dashboard) and click **Add New...** -> **Project**.
+3. Import your GitHub repository.
+4. Framework Preset: Choose **Other** (Vercel automatically detects `vercel.json` and `api/index.py`).
+5. Root Directory: `./` (default).
+6. Click **Deploy**.
 
-Install the Python dependencies using `pip`:
+Vercel will build the Python Serverless Function (`api/index.py`), mount static frontend assets under `/`, and route API requests (`/api/classify`, `/api/health`, `/api/model-info`) to Flask.
+
+---
+
+## 🚀 Local Setup & Execution
+
+### Step 1: Install Dependencies
 
 ```bash
-pip install flask flask-cors tensorflow pillow numpy h5py
+pip install -r requirements.txt
 ```
 
-### Step 2: Launch the Application Server
-
-Run `app.py` to initialize the Flask server and load `best_model.h5`:
+### Step 2: Run Local Flask Server
 
 ```bash
 python app.py
@@ -71,7 +83,7 @@ python app.py
 
 Expected startup output:
 ```
-[*] Loading TensorFlow model from: best_model.h5
+[*] Loading TensorFlow model from: .../best_model.h5
 [+] Model loaded successfully!
     Input shape: (None, 32, 32, 3)
     Output shape: (None, 43)
@@ -80,10 +92,7 @@ Expected startup output:
 
 ### Step 3: Open in Browser
 
-Open your web browser and navigate to:
-```
-http://localhost:5000
-```
+Navigate to `http://localhost:5000`.
 
 ---
 
@@ -120,15 +129,6 @@ Returns specifications, total parameters, and input tensor requirements for `bes
 
 ### `GET /api/health`
 Health check status of the backend API and TensorFlow model loading state.
-
----
-
-## 🎨 Design Philosophy
-
-This project strictly avoids generic dark themes or low-effort AI dashboard templates. It follows a **light, high-end computer vision product design system**:
-- **Background**: Soft off-white `#F8FAFC` and crisp white surface cards.
-- **Typography**: Clean, readable sans-serif (`Plus Jakarta Sans`) combined with monospace metrics font (`JetBrains Mono`).
-- **Accents**: Authentic traffic-sign red (`#EF4444`) and safety orange (`#F97316`) with fine borders and soft ambient box-shadows.
 
 ---
 
