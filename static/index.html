@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrafficVision AI — Traffic Sign Classification & Vision Platform</title>
+    <meta name="description" content="Real-time Autonomous Traffic Sign Classification AI powered by TensorFlow 2.x and Keras trained on the German Traffic Sign Recognition Benchmark (GTSRB).">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="#" class="brand-logo">
+                <div class="brand-icon">
+                    <img src="images/brand_logo.jpg" alt="TrafficVision AI Logo" class="brand-logo-img">
+                </div>
+                <div class="brand-text">
+                    <span class="brand-name">TrafficVision<span class="brand-accent">AI</span></span>
+                    <span class="brand-sub">GTSRB • CNN CLASSIFIER</span>
+                </div>
+            </a>
+            
+            <ul class="nav-links">
+                <li><a href="#classifier-section" class="nav-link active"><i class="fa-solid fa-expand"></i> Classifier</a></li>
+                <li><a href="#how-it-works" class="nav-link"><i class="fa-solid fa-diagram-project"></i> Pipeline</a></li>
+                <li><a href="#gtsrb-dataset" class="nav-link"><i class="fa-solid fa-shapes"></i> 43 Sign Classes</a></li>
+                <li><a href="#architecture" class="nav-link"><i class="fa-solid fa-network-wired"></i> Architecture</a></li>
+            </ul>
+            
+            <div class="nav-status">
+                <div class="status-indicator online" id="statusIndicator">
+                    <span class="status-dot"></span>
+                    <span class="status-text" id="statusText">Model Connected</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Hero Section -->
+    <section class="hero-section">
+        <div class="hero-bg-shapes">
+            <div class="shape shape-1"></div>
+            <div class="shape shape-2"></div>
+            <div class="shape shape-grid"></div>
+        </div>
+        
+        <div class="hero-container">
+            <div class="hero-content">
+                <div class="hero-badge">
+                    <i class="fa-solid fa-brain"></i>
+                    <span>GTSRB Deep Learning Inference Engine</span>
+                </div>
+                <h1 class="hero-title">
+                    AI-Powered <br>
+                    <span class="gradient-text">Traffic Sign Classification</span>
+                </h1>
+                <p class="hero-description">
+                    An advanced computer-vision platform for autonomous vehicle recognition. Powered by a 3-stage Convolutional Neural Network trained on over 50,000 traffic sign images across 43 German Road Standard classes.
+                </p>
+                <div class="hero-actions">
+                    <a href="#classifier-section" class="btn btn-primary">
+                        <i class="fa-solid fa-upload"></i> Classify Traffic Sign
+                    </a>
+                    <a href="#architecture" class="btn btn-secondary">
+                        <i class="fa-solid fa-code-commit"></i> View Model Architecture
+                    </a>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <span class="stat-number">43</span>
+                        <span class="stat-label">GTSRB Classes</span>
+                    </div>
+                    <div class="stat-divider"></div>
+                    <div class="stat-item">
+                        <span class="stat-number">1.36M</span>
+                        <span class="stat-label">Model Parameters</span>
+                    </div>
+                    <div class="stat-divider"></div>
+                    <div class="stat-item">
+                        <span class="stat-number">32×32</span>
+                        <span class="stat-label">RGB Neural Resolution</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive HUD Graphic -->
+            <div class="hero-visual">
+                <div class="cv-hud-card">
+                    <div class="hud-header">
+                        <div class="hud-dots">
+                            <span class="dot red"></span>
+                            <span class="dot yellow"></span>
+                            <span class="dot green"></span>
+                        </div>
+                        <div class="hud-title"><i class="fa-solid fa-camera"></i> Vision Stream :: Target Detection</div>
+                        <div class="hud-badge">LIVE INFERENCE</div>
+                    </div>
+                    <div class="hud-viewscreen">
+                        <div class="hud-overlay">
+                            <div class="corner-reticle top-left"></div>
+                            <div class="corner-reticle top-right"></div>
+                            <div class="corner-reticle bottom-left"></div>
+                            <div class="corner-reticle bottom-right"></div>
+                            <div class="scan-laser"></div>
+                            <div class="bounding-box animated-box">
+                                <div class="box-label">Class #14: STOP (99.8%)</div>
+                            </div>
+                        </div>
+                        <img src="images/cv_hero.jpg" alt="Traffic Sign Autonomous Computer Vision Stream" class="hud-image">
+                    </div>
+                    <div class="hud-footer">
+                        <div class="hud-metric">
+                            <span class="metric-key">FPS:</span> <span class="metric-val">60.0</span>
+                        </div>
+                        <div class="hud-metric">
+                            <span class="metric-key">PRECISION:</span> <span class="metric-val">32x32 RGB</span>
+                        </div>
+                        <div class="hud-metric">
+                            <span class="metric-key">LATENCY:</span> <span class="metric-val">&lt; 15ms</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Workspace Section -->
+    <section class="workspace-section" id="classifier-section">
+        <div class="section-container">
+            <div class="section-header center">
+                <div class="section-tag"><i class="fa-solid fa-microchip"></i> Interactive AI Workspace</div>
+                <h2 class="section-title">Upload & Classify Traffic Sign</h2>
+                <p class="section-subtitle">Select or drop a real road sign image below. The model will perform spatial tensor transformation and inference in real time.</p>
+            </div>
+
+            <div class="workspace-grid">
+                <!-- Left Column: Upload & Controls -->
+                <div class="workspace-card upload-card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-cloud-arrow-up"></i> Image Input Panel</h3>
+                        <span class="card-badge">PNG, JPG, WEBP</span>
+                    </div>
+
+                    <!-- Drag and Drop Dropzone -->
+                    <div class="dropzone" id="dropzone">
+                        <input type="file" id="fileInput" accept="image/*" class="file-input">
+                        <div class="dropzone-content" id="dropzoneContent">
+                            <div class="upload-icon-wrapper">
+                                <i class="fa-solid fa-file-circle-plus"></i>
+                            </div>
+                            <h4>Drag and drop traffic sign image</h4>
+                            <p>or <span class="highlight-text">browse from your computer</span></p>
+                            <span class="upload-hint">Supports high-res road photos, cropping recommended</span>
+                        </div>
+
+                        <!-- Image Preview Container -->
+                        <div class="preview-wrapper hidden" id="previewWrapper">
+                            <div class="preview-canvas-container">
+                                <img id="imagePreview" alt="Uploaded Traffic Sign Preview">
+                                <div class="preview-hud-overlay">
+                                    <div class="reticle top-l"></div>
+                                    <div class="reticle top-r"></div>
+                                    <div class="reticle bot-l"></div>
+                                    <div class="reticle bot-r"></div>
+                                    <div class="scanline" id="scanline"></div>
+                                </div>
+                            </div>
+                            <div class="preview-meta" id="previewMeta">
+                                <span class="meta-item"><i class="fa-solid fa-image"></i> <span id="metaFileName">image.jpg</span></span>
+                                <span class="meta-item"><i class="fa-solid fa-ruler-combined"></i> <span id="metaFileDim">1080 x 1080</span></span>
+                            </div>
+                            <button type="button" class="btn-clear" id="btnClear"><i class="fa-solid fa-xmark"></i> Remove</button>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="action-bar">
+                        <button type="button" class="btn btn-classify" id="btnClassify" disabled>
+                            <span class="btn-content">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Classify Traffic Sign
+                            </span>
+                            <span class="spinner hidden" id="btnSpinner"></span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Column: Results & AI Analysis -->
+                <div class="workspace-card results-card" id="resultsCard">
+                    <!-- State 1: Idle Empty State -->
+                    <div class="results-state idle-state" id="idleState">
+                        <div class="idle-icon">
+                            <i class="fa-solid fa-radar"></i>
+                        </div>
+                        <h3>Awaiting Input</h3>
+                        <p>Upload a traffic sign image on the left and click <strong>Classify Traffic Sign</strong> to view the neural model's prediction, probability distribution, and preprocessed tensor.</p>
+                    </div>
+
+                    <!-- State 2: Processing State -->
+                    <div class="results-state processing-state hidden" id="processingState">
+                        <div class="ai-loader">
+                            <div class="loader-ring"></div>
+                            <div class="loader-core"><i class="fa-solid fa-brain"></i></div>
+                        </div>
+                        <h3>Running Inference</h3>
+                        <div class="processing-steps">
+                            <div class="step-line active"><i class="fa-solid fa-circle-check"></i> Reading Image Tensor...</div>
+                            <div class="step-line active"><i class="fa-solid fa-circle-check"></i> Resizing & Normalizing to 32×32 RGB [0,1]...</div>
+                            <div class="step-line active pulse"><i class="fa-solid fa-gear fa-spin"></i> Forward Pass through 1,361,997 Weights...</div>
+                        </div>
+                    </div>
+
+                    <!-- State 3: Analysis Results -->
+                    <div class="results-state active-results hidden" id="activeResults">
+                        <!-- Header Banner -->
+                        <div class="result-header-banner" id="resultHeaderBanner">
+                            <div class="result-badge-group">
+                                <span class="category-badge" id="resCategory">Category</span>
+                                <span class="latency-badge" id="resLatency"><i class="fa-solid fa-bolt"></i> 12.4ms</span>
+                            </div>
+                            <h2 class="result-title" id="resName">Stop Sign</h2>
+                            <div class="confidence-container">
+                                <div class="confidence-label">Model Confidence</div>
+                                <div class="confidence-bar-bg">
+                                    <div class="confidence-bar-fill" id="resConfFill" style="width: 0%;"></div>
+                                </div>
+                                <div class="confidence-val" id="resConfText">0.0%</div>
+                            </div>
+                        </div>
+
+                        <!-- Sign Description & Driving Advice -->
+                        <div class="result-details-grid">
+                            <div class="detail-box">
+                                <div class="box-title"><i class="fa-solid fa-circle-info"></i> Sign Meaning</div>
+                                <p id="resDescription">Official GTSRB definition for this road class.</p>
+                            </div>
+                            <div class="detail-box advice-box">
+                                <div class="box-title"><i class="fa-solid fa-triangle-exclamation"></i> Driver Safety Guideline</div>
+                                <p id="resAdvice">Recommended vehicle maneuver and caution instructions.</p>
+                            </div>
+                        </div>
+
+                        <!-- Top 5 Probabilities Breakdown -->
+                        <div class="probability-section">
+                            <div class="section-subhead"><i class="fa-solid fa-chart-column"></i> Top 5 Class Probabilities</div>
+                            <div class="prob-list" id="probList">
+                                <!-- Dynamic prob bars injected by JS -->
+                            </div>
+                        </div>
+
+                        <!-- Neural Preprocessed Image Visualizer -->
+                        <div class="preprocessed-visualizer">
+                            <div class="section-subhead"><i class="fa-solid fa-eye"></i> Model Preprocessing Comparison</div>
+                            <div class="comparison-grid">
+                                <div class="comp-item">
+                                    <span class="comp-label">Uploaded Image</span>
+                                    <div class="comp-img-wrapper">
+                                        <img id="compOriginalImg" src="" alt="Original Image">
+                                    </div>
+                                    <span class="comp-subtext">Original Resolution</span>
+                                </div>
+                                <div class="comp-arrow">
+                                    <i class="fa-solid fa-arrow-right"></i>
+                                </div>
+                                <div class="comp-item">
+                                    <span class="comp-label">Model Input (32×32 RGB)</span>
+                                    <div class="comp-img-wrapper pixelated">
+                                        <img id="compPreprocessedImg" src="" alt="32x32 Input">
+                                    </div>
+                                    <span class="comp-subtext">Normalized [0.0, 1.0]</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works / Pipeline Section -->
+    <section class="pipeline-section" id="how-it-works">
+        <div class="section-container">
+            <div class="section-header center">
+                <div class="section-tag"><i class="fa-solid fa-route"></i> Architecture Pipeline</div>
+                <h2 class="section-title">How The Vision Engine Classifies Images</h2>
+                <p class="section-subtitle">From raw photon pixels to 43-class softmax probability vectors in under 15 milliseconds.</p>
+            </div>
+
+            <div class="pipeline-grid">
+                <div class="pipeline-card">
+                    <div class="pipeline-step">01</div>
+                    <div class="pipeline-icon"><i class="fa-solid fa-crop-simple"></i></div>
+                    <h3>Spatial Resampling</h3>
+                    <p>The input image is decoded and scaled down using bicubic interpolation to the model's exact tensor requirement of <strong>32×32 pixels</strong> across 3 RGB channels.</p>
+                </div>
+
+                <div class="pipeline-card">
+                    <div class="pipeline-step">02</div>
+                    <div class="pipeline-icon"><i class="fa-solid fa-sliders"></i></div>
+                    <h3>Tensor Normalization</h3>
+                    <p>8-bit RGB color values `[0..255]` are converted to 32-bit floating point values scaled precisely to `[0.0, 1.0]` to ensure numerical stability during forward propagation.</p>
+                </div>
+
+                <div class="pipeline-card">
+                    <div class="pipeline-step">03</div>
+                    <div class="pipeline-icon"><i class="fa-solid fa-layer-group"></i></div>
+                    <h3>Deep Feature Extraction</h3>
+                    <p>3 sequential Conv2D blocks (3x3 kernels, BatchNormalization, MaxPooling, and 50% Dropout) extract edges, shapes, and color gradients across 1,361,997 parameters.</p>
+                </div>
+
+                <div class="pipeline-card">
+                    <div class="pipeline-step">04</div>
+                    <div class="pipeline-icon"><i class="fa-solid fa-chart-pie"></i></div>
+                    <h3>Softmax Classification</h3>
+                    <p>The flattened 2048-dim feature vector passes through a 512-node Dense layer into a 43-way Softmax output layer, yielding high-precision confidence probabilities.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- GTSRB Dataset Section -->
+    <section class="dataset-section" id="gtsrb-dataset">
+        <div class="section-container">
+            <div class="section-header center">
+                <div class="section-tag"><i class="fa-solid fa-database"></i> Training Benchmark</div>
+                <h2 class="section-title">German Traffic Sign Recognition Benchmark (GTSRB)</h2>
+                <p class="section-subtitle">A multi-class, single-image classification benchmark widely recognized in autonomous vehicle research.</p>
+            </div>
+
+            <div class="dataset-features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fa-solid fa-images"></i></div>
+                    <h4>50,000+ Real Images</h4>
+                    <p>Captured across German roads under diverse real-world conditions including sunlight, heavy rain, shadows, and low resolution.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fa-solid fa-shapes"></i></div>
+                    <h4>43 Distinct Classes</h4>
+                    <p>Spans Speed Limits, Warning signs, Prohibitory signs, Priority markers, Mandatory directional arrows, and Restriction endings.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fa-solid fa-sun-plant-wilt"></i></div>
+                    <h4>High Visual Variance</h4>
+                    <p>Includes physical motion blur, partial occlusion, motion artifacting, and weather variations common to automotive camera sensors.</p>
+                </div>
+            </div>
+
+            <!-- Interactive Catalog Accordion / Filter -->
+            <div class="classes-catalog-card">
+                <div class="catalog-header">
+                    <h3>Explore All 43 GTSRB Road Sign Classes</h3>
+                    <div class="catalog-filter" id="catalogFilter">
+                        <button class="filter-btn active" data-filter="all">All (43)</button>
+                        <button class="filter-btn" data-filter="Speed Limit">Speed Limits</button>
+                        <button class="filter-btn" data-filter="Prohibitory">Prohibitory</button>
+                        <button class="filter-btn" data-filter="Warning">Warning</button>
+                        <button class="filter-btn" data-filter="Mandatory">Mandatory</button>
+                        <button class="filter-btn" data-filter="Priority">Priority</button>
+                    </div>
+                </div>
+                <div class="catalog-grid" id="catalogGrid">
+                    <!-- Dynamic class chips populated via JS -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Architecture & Model Specs -->
+    <section class="architecture-section" id="architecture">
+        <div class="section-container">
+            <div class="section-header center">
+                <div class="section-tag"><i class="fa-solid fa-code"></i> Deep Learning Topology</div>
+                <h2 class="section-title">Model Specifications & Network Topology</h2>
+                <p class="section-subtitle">Inspected directly from <code>best_model.h5</code></p>
+            </div>
+
+            <div class="specs-grid">
+                <div class="specs-card">
+                    <h3><i class="fa-solid fa-network-wired"></i> Layer Breakdown</h3>
+                    <div class="table-responsive">
+                        <table class="specs-table">
+                            <thead>
+                                <tr>
+                                    <th>Layer Stage</th>
+                                    <th>Type</th>
+                                    <th>Output Tensor</th>
+                                    <th>Param Count</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Input</td>
+                                    <td>InputLayer</td>
+                                    <td>(None, 32, 32, 3)</td>
+                                    <td>0</td>
+                                </tr>
+                                <tr>
+                                    <td>Block 1</td>
+                                    <td>Conv2D (32, 3x3) + BN + Conv2D + BN + MaxPool + Dropout</td>
+                                    <td>(None, 16, 16, 32)</td>
+                                    <td>10,400</td>
+                                </tr>
+                                <tr>
+                                    <td>Block 2</td>
+                                    <td>Conv2D (64, 3x3) + BN + Conv2D + BN + MaxPool + Dropout</td>
+                                    <td>(None, 8, 8, 64)</td>
+                                    <td>55,936</td>
+                                </tr>
+                                <tr>
+                                    <td>Block 3</td>
+                                    <td>Conv2D (128, 3x3) + BN + Conv2D + BN + MaxPool + Dropout</td>
+                                    <td>(None, 4, 4, 128)</td>
+                                    <td>222,528</td>
+                                </tr>
+                                <tr>
+                                    <td>Flatten</td>
+                                    <td>Flatten</td>
+                                    <td>(None, 2048)</td>
+                                    <td>0</td>
+                                </tr>
+                                <tr>
+                                    <td>Dense 1</td>
+                                    <td>Dense(512) + BatchNormalization + Dropout(0.5)</td>
+                                    <td>(None, 512)</td>
+                                    <td>1,051,136</td>
+                                </tr>
+                                <tr>
+                                    <td>Output</td>
+                                    <td>Dense(43) [Softmax]</td>
+                                    <td>(None, 43)</td>
+                                    <td>22,059</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="specs-card tech-card">
+                    <h3><i class="fa-solid fa-cubes"></i> Technology Stack</h3>
+                    <div class="tech-stack-list">
+                        <div class="tech-item">
+                            <div class="tech-icon"><i class="fa-brands fa-python"></i></div>
+                            <div class="tech-info">
+                                <h4>Python 3.13 & Flask API</h4>
+                                <p>High-performance REST backend handling multipart image upload and tensor transformation.</p>
+                            </div>
+                        </div>
+                        <div class="tech-item">
+                            <div class="tech-icon"><i class="fa-solid fa-brain"></i></div>
+                            <div class="tech-info">
+                                <h4>TensorFlow 2.20 & Keras 3.x</h4>
+                                <p>Native execution of <code>best_model.h5</code> for sub-15ms inference latencies.</p>
+                            </div>
+                        </div>
+                        <div class="tech-item">
+                            <div class="tech-icon"><i class="fa-solid fa-code"></i></div>
+                            <div class="tech-info">
+                                <h4>Vanilla HTML5, CSS3 & ES6+ JS</h4>
+                                <p>Clean light product styling without heavy external UI dependencies.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-brand">
+                <a href="#" class="brand-logo">
+                    <div class="brand-icon"><img src="images/brand_logo.jpg" alt="TrafficVision AI Logo" class="brand-logo-img"></div>
+                    <span class="brand-name">TrafficVision<span class="brand-accent">AI</span></span>
+                </a>
+                <p>Autonomous Traffic Sign Classification System built with TensorFlow & Keras.</p>
+            </div>
+            
+            <div class="footer-meta">
+                <p>&copy; 2026 TrafficVision AI &middot; KS</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/main.js"></script>
+</body>
+</html>
